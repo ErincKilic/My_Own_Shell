@@ -1,4 +1,5 @@
 import sys
+import os
 
 BUILTINS = {"echo","exit","type"}
 
@@ -48,13 +49,28 @@ def main():
             
             else:
                 for target in parts[1:]:
+                    # case 1: builtin function
                     if target in BUILTINS:
                         sys.stdout.write(f"{target} is a shell builtin\n")
-                    else:
-                        sys.stdout.write(f"{target} not found\n")
+                        continue
 
-            continue
+                    # case 2: executable in PATH 
+                    found = False
+                    for directory in os.environ.get("PATH","").split(os.pathsep):
+                        full_path = os.path.join(directory, target)
+                        if os.path.exists(full_path) and os.access(full_path,os.X_OK):
+                            sys.stdout.write(f"{target} is {full_path}\n")
+                            found = True
+                            break
 
+                    # case 3: NOT found 
+                    if not found:
+                        sys.stdout.write(f"{target}: not found\n")
+
+                continue
+
+
+                
         sys.stdout.write(f"{cmd}: command not found\n")
 
 if __name__ == "__main__":
