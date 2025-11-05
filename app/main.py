@@ -30,6 +30,14 @@ def main():
             
             sys.exit(code)
 
+        # echo implementation
+
+        elif parts[0] == "echo":
+
+            output = " ".join(parts[1:])
+            sys.stdout.write(output+ "\n")
+            continue
+
 
         sys.stdout.write(f"{cmd}: command not found\n")
 
