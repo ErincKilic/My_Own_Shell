@@ -17,20 +17,19 @@ def main():
         if not cmd:
             continue
 
+        
+        parts = cmd.split()
+
         # exit built-in
+        if parts[0] == "exit":
 
-        if cmd.startswith("exit"):
-            parts = cmd.split()
-            if len(parts)>1:
-                try:
-                    code = int(parts[1])
-                except ValueError:
-                    code = 0
+            code = 0 
 
-        else:
-            code = 0
+            if len(parts)>1 and parts[1].lstrip("+-").isdigit():
+                code = int(parts[1])
+            
+            sys.exit(code)
 
-        sys.exit(code)
 
         sys.stdout.write(f"{cmd}: command not found\n")
 
