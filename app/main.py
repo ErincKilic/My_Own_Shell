@@ -1,7 +1,20 @@
 import sys
 import os
+import subprocess
 
 BUILTINS = {"echo","exit","type"}
+
+def find_in_path(name:str)-> str | None:
+    # Return full path to executable if found in PATH, else None
+    for dir in os.environ.get("PATH","").split(os.pathsep):
+        if not dir:
+            continue
+        full = os.path.join(dir, name)
+        if os.path.isfile(full) and os.access(full, os.X_OK):
+            return full
+        
+    return None
+
 
 def main():
     # TODO: Uncomment the code below to pass the first stage
@@ -19,10 +32,9 @@ def main():
         if not cmd:
             continue
 
-        
         parts = cmd.split()
         name = parts[0]
-
+        args = parts[1:]
         # exit built-in
         if name == "exit":
 
@@ -30,7 +42,6 @@ def main():
 
             if len(parts)>1 and parts[1].lstrip("+-").isdigit():
                 code = int(parts[1])
-            
             sys.exit(code)
 
         # echo implementation
@@ -66,8 +77,21 @@ def main():
                     # case 3: NOT found 
                     if not found:
                         sys.stdout.write(f"{target}: not found\n")
-
                 continue
+
+
+            # for external programs
+
+            path = find_in_path(name)
+            if path is None:
+                sys.stdout.write(f"{name}: command not found\n")
+                continue
+
+
+            try:
+                subprocess.run([path]+args)
+            except Exception:
+                sys.stdout.write(f"{name}: command not found\n")
 
 
                 
