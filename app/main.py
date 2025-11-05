@@ -82,20 +82,19 @@ def main():
 
             # for external programs
 
-            path = find_in_path(name)
-            if path is None:
-                sys.stdout.write(f"{name}: command not found\n")
-                continue
+        path = find_in_path(name)
+        if path is None:
+            sys.stdout.write(f"{name}: command not found\n")
+            continue
 
 
-            try:
-                subprocess.run([path]+args)
-            except Exception:
-                sys.stdout.write(f"{name}: command not found\n")
+        try:
+            subprocess.run([path]+args)
+            continue
+        except Exception:
+            sys.stdout.write(f"{name}: command not found\n")
+            continue
 
-
-                
-        sys.stdout.write(f"{cmd}: command not found\n")
 
 if __name__ == "__main__":
     main()
