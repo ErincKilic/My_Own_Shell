@@ -17,7 +17,7 @@ def find_in_path(name:str)-> str | None:
 
 
 def main():
-    # TODO: Uncomment the code below to pass the first stage
+    
     while True:
         #read
         sys.stdout.write("$ ")
@@ -80,16 +80,15 @@ def main():
                 continue
 
 
-            # for external programs
+        # for external programs
 
         path = find_in_path(name)
         if path is None:
             sys.stdout.write(f"{name}: command not found\n")
             continue
 
-
         try:
-            subprocess.run([path]+args)
+            subprocess.run([name]+args, executable=path)
             continue
         except Exception:
             sys.stdout.write(f"{name}: command not found\n")
