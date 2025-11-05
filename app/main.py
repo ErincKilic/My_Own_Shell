@@ -19,7 +19,7 @@ def main():
 
         # exit built-in
 
-        if cmd.startswith(exit):
+        if cmd.startswith("exit"):
             parts = cmd.split()
             if len(parts)>1:
                 try:
