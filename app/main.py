@@ -1,5 +1,6 @@
 import sys
 
+BUILTINS = {"echo","exit","type"}
 
 def main():
     # TODO: Uncomment the code below to pass the first stage
@@ -19,9 +20,10 @@ def main():
 
         
         parts = cmd.split()
+        name = parts[0]
 
         # exit built-in
-        if parts[0] == "exit":
+        if name == "exit":
 
             code = 0 
 
@@ -32,16 +34,28 @@ def main():
 
         # echo implementation
 
-        elif parts[0] == "echo":
+        elif name == "echo":
 
             output = " ".join(parts[1:])
             sys.stdout.write(output+ "\n")
             continue
 
+        # type implementation
+
+        elif name == "type":
+            if len(parts)==1:
+                sys.stdout.write("type: not found\n")
+            
+            else:
+                for target in parts[1:]:
+                    if target in BUILTINS:
+                        sys.stdout.write(f"{target} is a shell builtin\n")
+                    else:
+                        sys.stdout.write(f"{target} not found\n")
+
+            continue
 
         sys.stdout.write(f"{cmd}: command not found\n")
-
-
 
 if __name__ == "__main__":
     main()
