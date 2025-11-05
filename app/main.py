@@ -17,8 +17,22 @@ def main():
         if not cmd:
             continue
 
-        sys.stdout.write(f"{cmd}: command not found\n")
+        # exit built-in
 
+        if cmd.startswith(exit):
+            parts = cmd.split()
+            if len(parts)>1:
+                try:
+                    code = int(parts[1])
+                except ValueError:
+                    code = 0
+
+        else:
+            code = 0
+
+        sys.exit(code)
+
+        sys.stdout.write(f"{cmd}: command not found\n")
 
 
 
