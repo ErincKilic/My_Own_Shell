@@ -95,7 +95,7 @@ def main():
                 if home:
                     try:
                         os.chdir(home)
-                    except FileNotFoundError
+                    except FileNotFoundError:
                         sys.stdout.write(f"cd: {home}: No such file or directory\n")
 
                 else:
