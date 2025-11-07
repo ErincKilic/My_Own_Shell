@@ -93,7 +93,7 @@ def main():
             if target.startswith("/"):
                 new_path = target
             else:
-                new_path = os.path.join(os.getcwd,target)
+                new_path = os.path.join(os.getcwd(),target)
 
             try:
                 os.chdir(new_path)
