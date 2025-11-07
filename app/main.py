@@ -90,14 +90,15 @@ def main():
 
             target = args[0]
 
-            if not target.startswith("/"):
-                continue
+            if target.startswith("/"):
+                new_path = target
+            else:
+                new_path = os.path.join(os.getcwd,target)
 
             try:
-                os.chdir(target)
+                os.chdir(new_path)
             except FileNotFoundError:
                 sys.stdout.write(f"cd: {target}: No such file or directory\n")
-
             continue
 
 
