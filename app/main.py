@@ -90,7 +90,19 @@ def main():
 
             target = args[0]
 
-            if target.startswith("/"):
+            if target == "~":
+                home = os.environ.get("HOME")
+                if home:
+                    try:
+                        os.chdir(home)
+                    except FileNotFoundError
+                        sys.stdout.write(f"cd: {home}: No such file or directory\n")
+
+                else:
+                    sys.stdout.write("cd: HOME not set\n")
+                continue
+
+            if target.startswith("/"): # absolute path handling
                 new_path = target
             else:
                 new_path = os.path.join(os.getcwd(),target)
