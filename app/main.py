@@ -2,7 +2,7 @@ import sys
 import os
 import subprocess
 
-BUILTINS = {"echo","exit","type","pwd"}
+BUILTINS = {"echo","exit","type","pwd","cd"}
 
 def find_in_path(name:str)-> str | None:
     # Return full path to executable if found in PATH, else None
@@ -80,8 +80,24 @@ def main():
                 continue
 
         
-        elif name == "pwd":
+        elif name == "pwd": # implementation of pwd
             sys.stdout.write(os.getcwd()+"\n")
+            continue
+
+        elif name == "cd":  # implementation of cd
+            if len(args) == 0:
+                continue
+
+            target = args[0]
+
+            if not target.startswith("/"):
+                continue
+
+            try:
+                os.chdir(target)
+            except FileNotFoundError:
+                sys.stdout.write(f"cd: {target}: No such file or directory\n")
+
             continue
 
 
@@ -98,6 +114,9 @@ def main():
         except Exception:
             sys.stdout.write(f"{name}: command not found\n")
             continue
+
+        
+
 
 
 if __name__ == "__main__":
