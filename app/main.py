@@ -79,6 +79,11 @@ def main():
                         sys.stdout.write(f"{target}: not found\n")
                 continue
 
+        
+        elif name == "pwd":
+            sys.stdout.write(os.getcwd()+"\n")
+            continue
+
 
         # for external programs
 
