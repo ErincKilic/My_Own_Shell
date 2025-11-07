@@ -2,7 +2,7 @@ import sys
 import os
 import subprocess
 
-BUILTINS = {"echo","exit","type"}
+BUILTINS = {"echo","exit","type","pwd"}
 
 def find_in_path(name:str)-> str | None:
     # Return full path to executable if found in PATH, else None
