@@ -73,7 +73,7 @@ def main():
         # type implementation
 
         elif name == "type":
-            if len(parts)== 0:
+            if not args:
                 continue
             
             for target in args:
@@ -131,7 +131,7 @@ def main():
         try:
             if outfile:
                 with open(outfile, "w" , encoding="utf-8") as f:
-                    subprocess.run([name]+args, executable=path)
+                    subprocess.run([name]+args, executable=path,stdout=f)
             else:
                 subprocess.run([name] + args, executable=path)
             continue
