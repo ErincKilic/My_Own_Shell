@@ -10,9 +10,9 @@ def tokenize(s:str) -> list[str]:
     i = 0
     while i < len(s):
         ch = s[i]
-        if ch == "\"" and not in_single:
+        if ch == "'" and not in_single:
             in_single = True
-        elif ch == "\"" and in_single:
+        elif ch == "'" and in_single:
             in_single = False
 
         elif ch.isspace() and not in_single:
