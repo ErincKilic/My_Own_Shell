@@ -33,14 +33,14 @@ def tokenize(s:str) -> list[str]: # revised tokenizer
         tokens.append("".join(cur))
     return tokens
 
-def write_errors(s:str, errfile: str | None):
+def write_errors(s:str, errfile: str | None, mode: str):
     # write a string to stderr or a specified file
 
     if errfile is None:
         sys.stderr.write(s)
 
     else:
-        with open(errfile, "w", encoding="utf-8") as f:
+        with open(errfile, mode, encoding="utf-8") as f:
             f.write(s)
 
 
@@ -99,6 +99,17 @@ def main():
             op_to_find = ">"
             stdout_mode = "w"
 
+        errfile = None
+        stderr_mode = "w"
+        op_to_find_err = None
+
+        if "2>>" in parts:
+            op_to_find_err = "2>>"
+            stderr_mode = "a"
+        elif "2>" in parts:
+            op_to_find_err = "2>"
+            stderr_mode = "w"
+
         if op_to_find:
             op_idx = parts.index(op_to_find)
             if op_idx + 1 >= len(parts):
@@ -110,17 +121,7 @@ def main():
             if not parts:
                 continue
 
-        # 2> operator
-        errfile = None
-        if "2>" in parts:
-            op_idx = parts.index("2>")
-            if op_idx + 1 >= len(parts):
-                sys.stderr.write("syntax error: no file after 2>\n")
-                continue
-            errfile = parts[op_idx + 1]
-            parts = parts[:op_idx] + parts[op_idx+2:]
-            if not parts:
-                continue
+        
 
         name = parts[0]
         args = parts[1:]
@@ -139,7 +140,7 @@ def main():
             write_output(" ".join(args) + "\n", outfile, stdout_mode)
 
             if errfile:
-                with open(errfile,"w", encoding="utf-8") as f:
+                with open(errfile, stderr_mode, encoding="utf-8") as f:
                     pass
 
             continue
@@ -159,7 +160,7 @@ def main():
                 if full:
                     write_output(f"{target} is {full}\n", outfile, stdout_mode)
                 else:
-                    write_errors(f"{target}: not found\n", errfile)
+                    write_errors(f"{target}: not found\n", errfile, stderr_mode)
 
             continue
 
@@ -180,10 +181,10 @@ def main():
                     try:
                         os.chdir(home)
                     except FileNotFoundError:
-                        write_errors(f"cd: {home}: No such file or directory\n", errfile)
+                        write_errors(f"cd: {home}: No such file or directory\n", errfile, stderr_mode)
 
                 else:
-                    write_errors("cd: HOME not set\n", errfile)
+                    write_errors("cd: HOME not set\n", errfile, stderr_mode)
                 continue
 
             new_path = target if target.startswith("/") else os.path.join(os.getcwd(), target)
@@ -191,7 +192,7 @@ def main():
             try:
                 os.chdir(new_path)
             except FileNotFoundError:
-                write_errors(f"cd: {target}: No such file or directory\n", errfile)
+                write_errors(f"cd: {target}: No such file or directory\n", errfile, stderr_mode)
             continue
 
 
@@ -209,7 +210,7 @@ def main():
             if outfile:
                 stdout_dest = open(outfile, stdout_mode, encoding="utf-8")
             if errfile:
-                stderr_dest = open(errfile, "w", encoding="utf-8")
+                stderr_dest = open(errfile, stderr_mode, encoding="utf-8")
             subprocess.run([name] + args, executable=path, stdout=stdout_dest, stderr=stderr_dest)
 
         except Exception as e:
