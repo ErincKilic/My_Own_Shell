@@ -49,7 +49,7 @@ def main():
                 sys.stdout.write("syntax error: no file after >\n")
                 continue
             outfile = parts[op_idx + 1]
-            parts = parts[:op_idx]+parts[op_idx+2:]
+            parts = parts[:op_idx] + parts[op_idx+2:]
             if not parts:
                 continue
 
@@ -67,41 +67,31 @@ def main():
         # echo implementation
 
         elif name == "echo":
-
-            output = " ".join(parts[1:])
-            sys.stdout.write(output+ "\n")
+            write_output(" ".join(args) + "\n", outfile)
             continue
 
         # type implementation
 
         elif name == "type":
-            if len(parts)==1:
-                sys.stdout.write("type: not found\n")
-            
-            else:
-                for target in parts[1:]:
-                    # case 1: builtin function
-                    if target in BUILTINS:
-                        sys.stdout.write(f"{target} is a shell builtin\n")
-                        continue
-
-                    # case 2: executable in PATH 
-                    found = False
-                    for directory in os.environ.get("PATH","").split(os.pathsep):
-                        full_path = os.path.join(directory, target)
-                        if os.path.exists(full_path) and os.access(full_path,os.X_OK):
-                            sys.stdout.write(f"{target} is {full_path}\n")
-                            found = True
-                            break
-
-                    # case 3: NOT found 
-                    if not found:
-                        sys.stdout.write(f"{target}: not found\n")
+            if len(parts)== 0:
                 continue
+            
+            for target in args:
+                if target in BUILTINS:
+                    write_output(f"{target} is a shell builtin\n", outfile)
+                    continue
+                full = find_in_path(target)
+
+                if full:
+                    write_output(f"{target} is {full}\n", outfile)
+                else:
+                    write_output(f"{target}: not found\n", outfile)
+
+            continue
 
         
         elif name == "pwd": # implementation of pwd
-            sys.stdout.write(os.getcwd()+"\n")
+            write_output(os.getcwd() + "\n", outfile)
             continue
 
         elif name == "cd":  # implementation of cd
@@ -122,10 +112,7 @@ def main():
                     sys.stdout.write("cd: HOME not set\n")
                 continue
 
-            if target.startswith("/"): # absolute path handling
-                new_path = target
-            else:
-                new_path = os.path.join(os.getcwd(),target)
+            new_path = target if target.startswith("/") else os.path.join(os.getcwd(), target)
 
             try:
                 os.chdir(new_path)
@@ -142,15 +129,15 @@ def main():
             continue
 
         try:
-            subprocess.run([name]+args, executable=path)
+            if outfile:
+                with open(outfile, "w" , encoding="utf-8") as f:
+                    subprocess.run([name]+args, executable=path)
+            else:
+                subprocess.run([name] + args, executable=path)
             continue
         except Exception:
             sys.stdout.write(f"{name}: command not found\n")
             continue
-
-        
-
-
 
 if __name__ == "__main__":
     main()
