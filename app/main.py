@@ -23,10 +23,20 @@ def tokenize(s:str) -> list[str]:
             cur.append(ch)
 
         i+=1
-
     if cur:
         tokens.append("".join(cur))
     return tokens
+
+def write_errors(s:str, errfile: str | None):
+    # write a string to stderr or a specified file
+
+    if errfile is None:
+        sys.stderr.write(s)
+
+    else:
+        with open(errfile, "w", encoding="utf-8") as f:
+            f.write(s)
+
 
 def find_in_path(name:str)-> str | None:
     # Return full path to executable if found in PATH, else None
@@ -70,9 +80,22 @@ def main():
         if "1>" in parts or ">"  in parts:
             op_idx = parts.index("1>") if "1>" in parts else parts.index(">")
             if op_idx +1 >= len(parts):
-                sys.stdout.write("syntax error: no file after >\n")
+                sys.stderr.write("syntax error: no file after >\n")
                 continue
             outfile = parts[op_idx + 1]
+            parts = parts[:op_idx] + parts[op_idx+2:]
+            if not parts:
+                continue
+
+
+        # 2> operator
+        errfile = None
+        if "2>" in parts:
+            op_idx = parts.index("2>")
+            if op_idx + 1 >= len(parts):
+                sys.stderr.write("syntax error: no file after 2>\n")
+                continue
+            errfile = parts[op_idx + 1]
             parts = parts[:op_idx] + parts[op_idx+2:]
             if not parts:
                 continue
@@ -109,7 +132,7 @@ def main():
                 if full:
                     write_output(f"{target} is {full}\n", outfile)
                 else:
-                    write_output(f"{target}: not found\n", outfile)
+                    write_errors(f"{target}: not found\n", errfile)
 
             continue
 
@@ -130,10 +153,10 @@ def main():
                     try:
                         os.chdir(home)
                     except FileNotFoundError:
-                        sys.stdout.write(f"cd: {home}: No such file or directory\n")
+                        write_errors(f"cd: {home}: No such file or directory\n")
 
                 else:
-                    sys.stdout.write("cd: HOME not set\n")
+                    write_errors("cd: HOME not set\n")
                 continue
 
             new_path = target if target.startswith("/") else os.path.join(os.getcwd(), target)
@@ -141,7 +164,7 @@ def main():
             try:
                 os.chdir(new_path)
             except FileNotFoundError:
-                sys.stdout.write(f"cd: {target}: No such file or directory\n")
+                write_errors(f"cd: {target}: No such file or directory\n")
             continue
 
 
@@ -149,19 +172,28 @@ def main():
 
         path = find_in_path(name)
         if path is None:
-            sys.stdout.write(f"{name}: command not found\n")
+            sys.stderr.write(f"{name}: command not found\n")
             continue
+        
+        stdout_dest = None
+        stderr_dest = None
 
         try:
             if outfile:
-                with open(outfile, "w" , encoding="utf-8") as f:
-                    subprocess.run([name]+args, executable=path,stdout=f)
-            else:
-                subprocess.run([name] + args, executable=path)
-            continue
-        except Exception:
-            sys.stdout.write(f"{name}: command not found\n")
-            continue
+                stdout_dest = open(outfile, "w", encoding="utf-8")
+            if errfile:
+                stderr_dest = open(errfile, "w", encoding="utf-8")
+            subprocess.run([name] + args, executable=path)
+
+        except Exception as e:
+            sys.stderr.write(f"{name}: command not found\n")
+        finally:
+            if stdout_dest:
+                stdout_dest.close()
+            if stderr_dest:
+                stderr_dest.close()
+
+        continue
 
 if __name__ == "__main__":
     main()
