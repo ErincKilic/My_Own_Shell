@@ -147,16 +147,16 @@ def main():
 
             target = args[0]
 
-            if target == "~":
+            if target == "~": 
                 home = os.environ.get("HOME")
                 if home:
                     try:
                         os.chdir(home)
                     except FileNotFoundError:
-                        write_errors(f"cd: {home}: No such file or directory\n")
+                        write_errors(f"cd: {home}: No such file or directory\n", errfile)
 
                 else:
-                    write_errors("cd: HOME not set\n")
+                    write_errors("cd: HOME not set\n", errfile)
                 continue
 
             new_path = target if target.startswith("/") else os.path.join(os.getcwd(), target)
@@ -164,7 +164,7 @@ def main():
             try:
                 os.chdir(new_path)
             except FileNotFoundError:
-                write_errors(f"cd: {target}: No such file or directory\n")
+                write_errors(f"cd: {target}: No such file or directory\n", errfile)
             continue
 
 
@@ -183,7 +183,7 @@ def main():
                 stdout_dest = open(outfile, "w", encoding="utf-8")
             if errfile:
                 stderr_dest = open(errfile, "w", encoding="utf-8")
-            subprocess.run([name] + args, executable=path)
+            subprocess.run([name] + args, executable=path, stdout=stdout_dest, stderr=stderr_dest)
 
         except Exception as e:
             sys.stderr.write(f"{name}: command not found\n")
