@@ -4,23 +4,29 @@ import subprocess
 
 BUILTINS = {"echo","exit","type","pwd","cd"}
 
-def tokenize(s:str) -> list[str]:
+def tokenize(s:str) -> list[str]: # revised tokenizer
     tokens, cur = [], []
     in_single = False
+    in_quote = None
     i = 0
     while i < len(s):
         ch = s[i]
-        if ch == "'" and not in_single:
-            in_single = True
-        elif ch == "'" and in_single:
-            in_single = False
+        if in_quote:
+            if ch == in_quote:
+                in_quote = None
+            else:
+                cur.append(ch)
 
-        elif ch.isspace() and not in_single:
-            if cur:
-                tokens.append("".join(cur))
-                cur = []
         else:
-            cur.append(ch)
+            if ch =="'" or ch == '"':
+                in_quote = ch
+        
+            elif ch.isspace():
+                if cur:
+                    tokens.append("".join(cur))
+                    cur = []
+            else:
+                cur.append(ch)
 
         i+=1
     if cur:
