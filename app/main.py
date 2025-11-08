@@ -6,7 +6,6 @@ BUILTINS = {"echo","exit","type","pwd","cd"}
 
 def tokenize(s:str) -> list[str]: # revised tokenizer
     tokens, cur = [], []
-    in_single = False
     in_quote = None
     i = 0
     while i < len(s):
@@ -81,7 +80,7 @@ def main():
 
         parts = tokenize(cmd)
         
-        # 1> operator
+        # "1>>" or "1>" operator
         outfile = None
         stdout_mode = "w"
         op_to_find = None
@@ -103,6 +102,8 @@ def main():
         stderr_mode = "w"
         op_to_find_err = None
 
+
+        # 2> or 2>> operator
         if "2>>" in parts:
             op_to_find_err = "2>>"
             stderr_mode = "a"
@@ -110,10 +111,10 @@ def main():
             op_to_find_err = "2>"
             stderr_mode = "w"
 
-        if op_to_find:
-            op_idx = parts.index(op_to_find)
+        if op_to_find_err:
+            op_idx = parts.index(op_to_find_err)
             if op_idx + 1 >= len(parts):
-                sys.stderr.write(f"syntax error: no file after {op_to_find}\n")
+                sys.stderr.write(f"syntax error: no file after {op_to_find_err}\n")
                 continue
             outfile = parts[op_idx + 1]
             parts = parts[:op_idx] + parts[op_idx+2:]
