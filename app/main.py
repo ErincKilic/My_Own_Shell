@@ -98,6 +98,17 @@ def main():
             op_to_find = ">"
             stdout_mode = "w"
 
+
+        if op_to_find:
+            op_idx = parts.index(op_to_find)
+            if op_idx + 1 >= len(parts):
+                sys.stderr.write(f"syntax error: no file after  {op_to_find}\n")
+                continue
+            outfile = parts[op_idx + 1]
+            parts = parts[:op_idx] + parts[op_idx+2:]
+            if not parts:
+                continue
+
         errfile = None
         stderr_mode = "w"
         op_to_find_err = None
@@ -116,7 +127,7 @@ def main():
             if op_idx + 1 >= len(parts):
                 sys.stderr.write(f"syntax error: no file after {op_to_find_err}\n")
                 continue
-            outfile = parts[op_idx + 1]
+            errfile = parts[op_idx + 1]
             parts = parts[:op_idx] + parts[op_idx+2:]
 
             if not parts:
