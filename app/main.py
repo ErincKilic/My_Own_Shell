@@ -4,6 +4,30 @@ import subprocess
 
 BUILTINS = {"echo","exit","type","pwd","cd"}
 
+def tokenize(s:str) -> list[str]:
+    tokens, cur = [], []
+    in_single = False
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch == "\"" and not in_single:
+            in_single = True
+        elif ch == "\"" and in_single:
+            in_single = False
+
+        elif ch.isspace() and not in_single:
+            if cur:
+                tokens.append("".join(cur))
+                cur = []
+        else:
+            cur.append(ch)
+
+        i+=1
+
+    if cur:
+        tokens.append("".join(cur))
+    return tokens
+
 def find_in_path(name:str)-> str | None:
     # Return full path to executable if found in PATH, else None
     for dir in os.environ.get("PATH","").split(os.pathsep):
@@ -39,7 +63,7 @@ def main():
         if not cmd:
             continue
 
-        parts = cmd.split()
+        parts = tokenize(cmd)
         
         # 1> operator
         outfile = None
