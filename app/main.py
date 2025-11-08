@@ -53,7 +53,7 @@ def write_output(s:str, outfile: str | None, mode: str):
     if outfile is None:
         sys.stdout.write(s)
     else:
-        with open(outfile, "w", encoding="utf-8") as f:
+        with open(outfile, mode, encoding="utf-8") as f:
             f.write(s)
 
 
