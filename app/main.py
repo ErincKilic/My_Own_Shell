@@ -15,6 +15,13 @@ def find_in_path(name:str)-> str | None:
         
     return None
 
+def write_output(s:str, outfile: str | None):
+    if outfile is None:
+        sys.stdout.write(s)
+    else:
+        with open(outfile, "w", encoding="utf-8") as f:
+            f.write(s)
+
 
 def main():
     
@@ -33,6 +40,19 @@ def main():
             continue
 
         parts = cmd.split()
+        
+        # 1> operator
+        outfile = None
+        if "1>" in parts or ">"  in parts:
+            op_idx = parts.index("1>") if "1>" in parts else parts.index(">")
+            if op_idx +1 >= len(parts):
+                sys.stdout.write("syntax error: no file after >\n")
+                continue
+            outfile = parts[op_idx + 1]
+            parts = parts[:op_idx]+parts[op_idx+2:]
+            if not parts:
+                continue
+
         name = parts[0]
         args = parts[1:]
         # exit built-in
