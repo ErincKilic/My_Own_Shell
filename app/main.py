@@ -49,7 +49,7 @@ def find_in_path(name:str)-> str | None:
         
     return None
 
-def write_output(s:str, outfile: str | None):
+def write_output(s:str, outfile: str | None, mode: str):
     if outfile is None:
         sys.stdout.write(s)
     else:
@@ -77,16 +77,32 @@ def main():
         
         # 1> operator
         outfile = None
-        if "1>" in parts or ">"  in parts:
-            op_idx = parts.index("1>") if "1>" in parts else parts.index(">")
-            if op_idx +1 >= len(parts):
-                sys.stderr.write("syntax error: no file after >\n")
+        stdout_mode = "w"
+        op_to_find = None
+
+        if "1>>" in parts:
+            op_to_find = "1>>"
+            stdout_mode = "a"
+        elif ">>" in parts:
+            op_to_find = ">>"
+            stdout_mode = "a"
+        elif "1>" in parts:
+            op_to_find = "1>"
+            stdout_mode = "w"
+        elif ">" in parts:
+            op_to_find = ">"
+            stdout_mode = "w"
+
+        if op_to_find:
+            op_idx = parts.index(op_to_find)
+            if op_idx + 1 >= len(parts):
+                sys.stderr.write(f"syntax error: no file after {op_to_find}\n")
                 continue
             outfile = parts[op_idx + 1]
             parts = parts[:op_idx] + parts[op_idx+2:]
+
             if not parts:
                 continue
-
 
         # 2> operator
         errfile = None
@@ -114,12 +130,12 @@ def main():
         # echo implementation
 
         elif name == "echo":
-            write_output(" ".join(args) + "\n", outfile)
+            write_output(" ".join(args) + "\n", outfile, stdout_mode)
 
             if errfile:
                 with open(errfile,"w", encoding="utf-8") as f:
                     pass
-                
+
             continue
 
         # type implementation
@@ -130,12 +146,12 @@ def main():
             
             for target in args:
                 if target in BUILTINS:
-                    write_output(f"{target} is a shell builtin\n", outfile)
+                    write_output(f"{target} is a shell builtin\n", outfile, stdout_mode)
                     continue
                 full = find_in_path(target)
 
                 if full:
-                    write_output(f"{target} is {full}\n", outfile)
+                    write_output(f"{target} is {full}\n", outfile, stdout_mode)
                 else:
                     write_errors(f"{target}: not found\n", errfile)
 
@@ -143,7 +159,7 @@ def main():
 
         
         elif name == "pwd": # implementation of pwd
-            write_output(os.getcwd() + "\n", outfile)
+            write_output(os.getcwd() + "\n", outfile, stdout_mode)
             continue
 
         elif name == "cd":  # implementation of cd
@@ -185,7 +201,7 @@ def main():
 
         try:
             if outfile:
-                stdout_dest = open(outfile, "w", encoding="utf-8")
+                stdout_dest = open(outfile, stdout_mode, encoding="utf-8")
             if errfile:
                 stderr_dest = open(errfile, "w", encoding="utf-8")
             subprocess.run([name] + args, executable=path, stdout=stdout_dest, stderr=stderr_dest)
