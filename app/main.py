@@ -115,6 +115,11 @@ def main():
 
         elif name == "echo":
             write_output(" ".join(args) + "\n", outfile)
+
+            if errfile:
+                with open(errfile,"w", encoding="utf-8") as f:
+                    pass
+                
             continue
 
         # type implementation
