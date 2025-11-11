@@ -264,29 +264,6 @@ def main():
             continue
 
 
-        target = args[0]
-
-        if target == "~": 
-                home = os.environ.get("HOME")
-                if home:
-                    try:
-                        os.chdir(home)
-                    except FileNotFoundError:
-                        write_errors(f"cd: {home}: No such file or directory\n", errfile, stderr_mode)
-
-                else:
-                    write_errors("cd: HOME not set\n", errfile, stderr_mode)
-                continue
-
-        new_path = target if target.startswith("/") else os.path.join(os.getcwd(), target)
-
-        try:
-            os.chdir(new_path)
-        except FileNotFoundError:
-            write_errors(f"cd: {target}: No such file or directory\n", errfile, stderr_mode)
-            continue
-
-
         # for external programs
 
         path = find_in_path(name)
