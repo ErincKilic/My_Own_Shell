@@ -253,11 +253,19 @@ def main():
 
             length = readline.get_current_history_length()
 
+            start_index = 1
+
+            if args and args[0].isdigit():
+                n = int(args[0])
+
+                start_index = max(1, length-n+1)
+
             history_lines = []
 
-            for i in range(1, length+1):
+            for i in range(start_index, length+1):
                 command = readline.get_history_item(i)
-                history_lines.append(f"  {i} {command}")
+                if command:
+                    history_lines.append(f"  {i} {command}")
 
             output = "\n".join(history_lines)+"\n"
             write_output(output, outfile, stdout_mode)
