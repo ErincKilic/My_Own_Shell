@@ -1,8 +1,18 @@
 import sys
 import os
 import subprocess
+import readline
 
 BUILTINS = {"echo","exit","type","pwd","cd"}
+
+def completer(text, state):
+
+    options = [cmd for cmd in BUILTINS if cmd.startswith(text)]
+    if state < len(options):
+        return options[state] + " "
+    else:
+        return None
+
 
 def tokenize(s:str) -> list[str]: # revised tokenizer
     tokens, cur = [], []
@@ -64,13 +74,22 @@ def write_output(s:str, outfile: str | None, mode: str):
 
 def main():
     
-    while True:
-        #read
-        sys.stdout.write("$ ")
-        sys.stdout.flush()
+    readline.set_completer(completer)
+    readline.parse_and_bind("tab: complete")
 
-        line = sys.stdin.readline()
-        if line == "":
+    while True:
+
+        # old read
+        # sys.stdout.write("$ ")
+        # sys.stdout.flush()
+
+        # line = sys.stdin.readline()
+        # if line == "":
+        #     break
+
+        try:
+            line = input("$ ")
+        except EOFError:
             break
 
         cmd = line.strip()
