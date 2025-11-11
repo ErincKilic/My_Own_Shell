@@ -7,11 +7,33 @@ BUILTINS = {"echo","exit","type","pwd","cd"}
 
 def completer(text, state):
 
-    options = [cmd for cmd in BUILTINS if cmd.startswith(text)]
+    matches = {cmd for cmd in BUILTINS if cmd.startswith(text)}
+
+    path_string = os.environ.get("PATH", "")
+
+    for dir in path_string.split(os.pathsep):
+        if not dir:
+            continue
+
+        try:
+            for filename in os.listdir(dir):
+                if filename.startswith(text):
+                    fp = os.path.join(dir, filename)
+
+                    if os.path.isfile(fp) and os.access(fp, os.X_OK):
+                        matches.add(filename)
+
+        except (FileNotFoundError, NotADirectoryError, PermissionError):
+            continue
+
+    options = list(matches)
+
     if state < len(options):
-        return options[state] + " "
+        return options[state]+ " "
     else:
         return None
+            
+
 
 
 def tokenize(s:str) -> list[str]: # revised tokenizer
