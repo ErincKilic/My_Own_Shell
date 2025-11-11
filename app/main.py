@@ -225,14 +225,37 @@ def main():
         elif name == "cd":  # implementation of cd
             if len(args) == 0:
                 continue
+            
+                target = args[0]
 
-        elif name == "history":
+            if target == "~": 
+                home = os.environ.get("HOME")
+                if home:
+                    try:
+                        os.chdir(home)
+                    except FileNotFoundError:
+                        write_errors(f"cd: {home}: No such file or directory\n", errfile, stderr_mode)
 
-            len = readline.get_current_history_legend()
+                else:
+                    write_errors("cd: HOME not set\n", errfile, stderr_mode)
+                continue
+
+            new_path = target if target.startswith("/") else os.path.join(os.getcwd(), target)
+
+            try:
+                os.chdir(new_path)
+            except FileNotFoundError:
+                write_errors(f"cd: {target}: No such file or directory\n", errfile, stderr_mode)
+            continue
+
+
+        elif name == "history": # history implementation
+
+            length = readline.get_current_history_length()
 
             history_lines = []
 
-            for i in range(1, len+1):
+            for i in range(1, length+1):
                 command = readline.get_history_item(i)
                 history_lines.append(f"  {i} {command}")
 
