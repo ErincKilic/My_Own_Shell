@@ -3,7 +3,7 @@ import os
 import subprocess
 import readline
 
-BUILTINS = {"echo","exit","type","pwd","cd"}
+BUILTINS = {"echo","exit","type","pwd","cd","history"}
 
 def completer(text, state):
 
@@ -226,9 +226,24 @@ def main():
             if len(args) == 0:
                 continue
 
-            target = args[0]
+        elif name == "history":
 
-            if target == "~": 
+            len = readline.get_current_history_legend()
+
+            history_lines = []
+
+            for i in range(1, len+1):
+                command = readline.get_history_item(i)
+                history_lines.append(f"  {i} {command}")
+
+            output = "\n".join(history_lines)+"\n"
+            write_output(output, outfile, stdout_mode)
+            continue
+
+
+        target = args[0]
+
+        if target == "~": 
                 home = os.environ.get("HOME")
                 if home:
                     try:
@@ -240,12 +255,12 @@ def main():
                     write_errors("cd: HOME not set\n", errfile, stderr_mode)
                 continue
 
-            new_path = target if target.startswith("/") else os.path.join(os.getcwd(), target)
+        new_path = target if target.startswith("/") else os.path.join(os.getcwd(), target)
 
-            try:
-                os.chdir(new_path)
-            except FileNotFoundError:
-                write_errors(f"cd: {target}: No such file or directory\n", errfile, stderr_mode)
+        try:
+            os.chdir(new_path)
+        except FileNotFoundError:
+            write_errors(f"cd: {target}: No such file or directory\n", errfile, stderr_mode)
             continue
 
 
