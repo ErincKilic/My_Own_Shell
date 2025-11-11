@@ -226,7 +226,7 @@ def main():
             if len(args) == 0:
                 continue
             
-                target = args[0]
+            target = args[0]
 
             if target == "~": 
                 home = os.environ.get("HOME")
